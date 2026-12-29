@@ -1,4 +1,4 @@
-// Finds git repos, reads their notes and git state, and sets stafet up in them.
+// Finds git repos, reads their notes and git state, and sets takethis up in them.
 import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
@@ -11,13 +11,13 @@ import {
 } from './notes.ts';
 
 const run = promisify(execFile);
-const SKILL = '.claude/skills/stafet';
-const OLD_SKILLS = ['.claude/skills/varvar', '.claude/skills/baton']; // stafet's earlier names
+const SKILL = '.claude/skills/takethis';
+const OLD_SKILLS = ['.claude/skills/varvar', '.claude/skills/baton', '.claude/skills/stafet']; // earlier names
 const SKILL_FILES = ['SKILL.md', 'handoff.sh'];
 const OWN_SKILL = fileURLToPath(new URL(`../${SKILL}/`, import.meta.url));
 const NOT_WORK = ['.project', 'backlog', 'AGENTS.md', 'CLAUDE.md', SKILL, ...OLD_SKILLS].map((p) => `:(exclude)${p}`);
 
-export const AGENTS_SECTION = `## stafet
+export const AGENTS_SECTION = `## takethis
 - Project notes are Markdown files: handoffs and decisions in .project/, tasks in backlog/. Read ${SKILL}/SKILL.md for how to write them.
 - At the start, run \`sh ${SKILL}/handoff.sh install\` and read the newest handoff in .project/handoffs/.
 - Every commit that changes code contains this session's handoff, up to date. A git hook checks it.
@@ -27,10 +27,12 @@ export const AGENTS_SECTION = `## stafet
 export interface Config { roots: string[]; repos: string[]; ignore: string[]; max_depth: number; port: number; open_browser: boolean }
 
 export async function loadConfig(): Promise<Config> {
-  const file = path.join(process.env.STAFET_HOME ?? path.join(os.homedir(), '.stafet'), 'config.yaml');
+  const file = path.join(process.env.TAKETHIS_HOME ?? path.join(os.homedir(), '.takethis'), 'config.yaml');
   let text = await read(file);
   if (text === null) {
-    text = '# Folders to scan for git repos.\nroots:\n  - ~/code\n';
+    // The settings from before the rename, if there are any.
+    const old = await read(path.join(process.env.STAFET_HOME ?? path.join(os.homedir(), '.stafet'), 'config.yaml'));
+    text = old ?? '# Folders to scan for git repos.\nroots:\n  - ~/code\n';
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, text);
     console.log(`Created ${file}. Edit "roots" if your repos are somewhere else.`);
@@ -143,16 +145,16 @@ export async function setStatus(repo: string, kind: 'tasks' | 'decisions', file:
   await fs.writeFile(target, withStatus(await fs.readFile(target, 'utf8'), status));
 }
 
-/** AGENTS.md with a current stafet section. Everything outside that section is kept. */
+/** AGENTS.md with a current takethis section. Everything outside that section is kept. */
 export function withSection(text: string): string {
-  const start = /^## +(stafet|baton|varvar)\s*$/m.exec(text);
+  const start = /^## +(takethis|stafet|baton|varvar)\s*$/m.exec(text);
   if (!start) return `${text.trimEnd()}\n\n${AGENTS_SECTION}`.trimStart();
   const rest = text.slice(start.index + start[0].length);
   const next = /^#{1,2} /m.exec(rest);
   return text.slice(0, start.index) + AGENTS_SECTION + (next ? `\n${rest.slice(next.index)}` : '');
 }
 
-/** Set stafet up in a repo, or bring it up to date. Commits nothing. Returns a warning, if any. */
+/** Set takethis up in a repo, or bring it up to date. Commits nothing. Returns a warning, if any. */
 export async function setUp(repo: string): Promise<string> {
   const file = (name: string) => path.join(repo, name);
   await fs.mkdir(file('.project/handoffs'), { recursive: true });

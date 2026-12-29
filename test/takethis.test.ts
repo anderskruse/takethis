@@ -7,16 +7,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { parseHandoff, parseTask, withStatus } from '../src/notes.ts';
-import { AGENTS_SECTION, findRepos, readProject, setStatus, setUp, withSection, type Config } from '../src/repos.ts';
+import { AGENTS_SECTION, findRepos, loadConfig, readProject, setStatus, setUp, withSection, type Config } from '../src/repos.ts';
 import { createServer } from '../src/server.ts';
 
-const SKILL = '.claude/skills/stafet';
+const SKILL = '.claude/skills/takethis';
 const MARKERS = /^(CLAUDE|CODEX|GEMINI|OPENCODE|CURSOR|AI_AGENT|GIT_)/;
 const PERSON = Object.fromEntries(Object.entries(process.env).filter(([k]) => !MARKERS.test(k)));
 const CLAUDE = { ...PERSON, CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 's1' };
 
 function tempRepo() {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'stafet-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'takethis-'));
   const repo = path.join(root, 'demo');
   mkdirSync(repo);
   const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, env: PERSON, encoding: 'utf8' }).trim();
@@ -131,16 +131,29 @@ describe('setup', { concurrency: true }, () => {
     r.write('.git/hooks/pre-commit', '#!/bin/sh\n# varvar git hook: old\n');
     r.write('.claude/skills/varvar/SKILL.md', 'old');
     r.write('.claude/skills/baton/handoff.sh', 'old');
+    r.write('.claude/skills/stafet/SKILL.md', 'old');
+    r.write('AGENTS.md', '# Mine\n\n## stafet\n- old\n');
     r.write('.git/hooks/commit-msg', '#!/bin/sh\n# varvar git hook: old\n');
     assert.equal(await setUp(r.repo), '');
     assert.ok(!existsSync(path.join(r.repo, '.git/hooks/commit-msg')));
-    for (const old of ['varvar', 'baton']) assert.ok(!existsSync(path.join(r.repo, '.claude/skills', old)));
+    assert.equal(readFileSync(path.join(r.repo, 'AGENTS.md'), 'utf8'), `# Mine\n\n${AGENTS_SECTION}`);
+    for (const old of ['varvar', 'baton', 'stafet']) assert.ok(!existsSync(path.join(r.repo, '.claude/skills', old)));
 
     r.write('.git/hooks/pre-commit', '#!/bin/sh\necho mine\n');
     chmodSync(path.join(r.repo, '.git/hooks/pre-commit'), 0o755);
     assert.match(await setUp(r.repo), /has its own git hooks/);
     assert.match(readFileSync(path.join(r.repo, '.git/hooks/pre-commit'), 'utf8'), /echo mine/);
   });
+});
+
+test('settings from before the rename are carried over', async () => {
+  const home = mkdtempSync(path.join(os.tmpdir(), 'takethis-home-'));
+  process.env.STAFET_HOME = path.join(home, 'old');
+  process.env.TAKETHIS_HOME = path.join(home, 'new');
+  mkdirSync(process.env.STAFET_HOME);
+  writeFileSync(path.join(home, 'old/config.yaml'), 'port: 4400\n');
+  assert.equal((await loadConfig()).port, 4400);
+  assert.equal(readFileSync(path.join(home, 'new/config.yaml'), 'utf8'), 'port: 4400\n');
 });
 
 describe('reading notes', { concurrency: true }, () => {

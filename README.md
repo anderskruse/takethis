@@ -1,10 +1,10 @@
-# stafet
+# Take This
 
 **Where were we?**
 
-*Stafet* is Danish for relay race: one runner hands over, the next one carries on.
+"Take this" is what one agent says to the next when it hands over its work. Any likeness to a boy band is intentional.
 
-Stafet is for teams that build software with coding agents. Agents forget everything between sessions, and your teammates never see what was said in yours. Stafet makes every agent leave the same short handoff with its code, so the next person or agent can pick up from there.
+Take This is for teams that build software with coding agents. Agents forget everything between sessions, and your teammates never see what was said in yours. Take This makes every agent leave the same short handoff with its code, so the next person or agent can pick up from there.
 
 ## What your team gets
 
@@ -60,24 +60,24 @@ status: in-progress
 **One person** does this once. You need Node 22.18 or newer.
 
 ```sh
-git clone https://github.com/anderskruse/stafet.git
-cd stafet
+git clone https://github.com/anderskruse/takethis.git
+cd takethis
 npm install
 npm run build
-npm link      # adds the `stafet` command
-stafet        # opens http://localhost:4319
+npm link      # adds the `takethis` command
+takethis      # opens http://localhost:4319
 ```
 
-1. List your code folders under `roots` in `~/.stafet/config.yaml`.
-2. Open a repo in the web app and press **Set up stafet**. It adds the files below and commits nothing.
+1. List your code folders under `roots` in `~/.takethis/config.yaml`.
+2. Open a repo in the web app and press **Set up takethis**. It adds the files below and commits nothing.
 3. Commit those files and push.
 
-**Everyone else** just pulls. The skill comes with the repo, and their agent installs the git hook when it starts work there. They only need to install stafet if they want the web app.
+**Everyone else** just pulls. The skill comes with the repo, and their agent installs the git hook when it starts work there. They only need to install Take This if they want the web app.
 
 ```
 AGENTS.md                    a short section that points agents to the skill
 CLAUDE.md                    points Claude Code to AGENTS.md
-.claude/skills/stafet/       the skill, and the script that creates and checks handoffs
+.claude/skills/takethis/     the skill, and the script that creates and checks handoffs
 .project/handoffs/           one file per session
 .project/decisions/          lasting choices, numbered
 backlog/tasks/               tasks in Backlog.md format, if you use them
@@ -85,7 +85,7 @@ backlog/tasks/               tasks in Backlog.md format, if you use them
 
 ## The web app
 
-`stafet` runs on your own computer and shows all your repos in one place: the next step, handoffs, tasks, decisions, unchecked assumptions, and commits made since the last handoff. It reads your local copies, so pull to see your teammates' latest work.
+`takethis` runs on your own computer and shows all your repos in one place: the next step, handoffs, tasks, decisions, unchecked assumptions, and commits made since the last handoff. It reads your local copies, so pull to see your teammates' latest work.
 
 ## Good to know
 
@@ -93,12 +93,12 @@ backlog/tasks/               tasks in Backlog.md format, if you use them
 - Handoffs are as visible as your code. In a public repo, everyone can read them.
 - Other tools can build on the fields at the top of a handoff. For Trello, say, `task` could find the card and `status` could move it. No such add-on exists yet.
 
-## Working on stafet
+## Working on Take This
 
 ```sh
 npm test
 npm run typecheck
-npm run dev      # web app with hot reload; run `stafet` next to it for the data
+npm run dev      # web app with hot reload; run `takethis` next to it for the data
 ```
 
 ## License

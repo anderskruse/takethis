@@ -1,18 +1,18 @@
 {
-  "name": "stafet",
+  "name": "takethis",
   "version": "0.2.0",
   "description": "A skill that makes coding agents write systematic project notes, and a web app that shows them for all your repos.",
   "type": "module",
   "license": "MIT",
   "private": true,
   "bin": {
-    "stafet": "bin/stafet.js"
+    "takethis": "bin/takethis.js"
   },
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "start": "node bin/stafet.js",
+    "start": "node bin/takethis.js",
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc",
