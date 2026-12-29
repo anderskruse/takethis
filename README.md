@@ -60,7 +60,7 @@ status: in-progress
 **One person** does this once. You need Node 22.18 or newer.
 
 ```sh
-git clone https://github.com/anderskruse/takethis.git
+git clone https://github.com/anderskruse/stafet.git takethis
 cd takethis
 npm install
 npm run build

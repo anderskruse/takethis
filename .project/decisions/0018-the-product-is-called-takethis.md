@@ -13,4 +13,4 @@ The user wanted a more fun name, in the spirit of *NSYNC: a band name that also 
 The name is Take This in titles and prose, and `takethis` for the command, skill (`.claude/skills/takethis/`), `## takethis` section in `AGENTS.md`, package and settings folder (`~/.takethis`, `TAKETHIS_HOME`). The tagline stays "Where were we?". This replaces 0017.
 
 ## Consequences
-Setup replaces the skill, section and hook of the earlier names varvar, baton and stafet. On first start, settings are copied from `~/.stafet`. Older notes keep the old names. The GitHub repo is renamed too, and GitHub forwards the old address. The local folder is still called stafet.
+Setup replaces the skill, section and hook of the earlier names varvar, baton and stafet. On first start, settings are copied from `~/.stafet`. Older notes keep the old names. The GitHub repo and the local folder are still called stafet until the user renames them. The README's clone address uses the old name, which GitHub forwards after a rename.

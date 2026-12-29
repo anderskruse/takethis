@@ -15,7 +15,7 @@ status: in-progress
 - Renamed the command, skill, AGENTS.md section, web app, package, tests and README; settings folder is now ~/.takethis (decision 0018)
 - Setup also replaces stafet's skill, AGENTS.md section and git hook in other repos
 - First start copies the settings from ~/.stafet
-- Committed and pushed to main, and the GitHub repo renamed to takethis, at the user's request
+- Committed and pushed to main at the user's request. Renaming the GitHub repo was refused by this session's GitHub access
 
 ## Verified
 - 14 tests pass, including new ones for replacing stafet and copying its settings
@@ -27,6 +27,7 @@ status: in-progress
 
 ## Next
 - On the Mac: npm run build, npm link, then start `takethis`
+- Rename the GitHub repo to takethis in its settings, then use the new address in the README
 - Commit the team principles, which another session is adding to the skill
 - Press Update takethis in the other repos
 
