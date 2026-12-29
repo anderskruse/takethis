@@ -1,5 +1,5 @@
 ---
-date: 2026-12-25T13:41
+date: 2026-12-29T14:30
 agent: claude-code
 person: Anders Kruse
 branch: main
@@ -21,6 +21,7 @@ status: in-progress
 - Renamed to baton (0016), then to stafet because baton was crowded (0017): GitHub repo, command, skill, AGENTS.md section, web app, ~/.stafet. Setup replaces the files of both old names
 - New GitHub repo anderskruse/stafet with simplify as main; anderskruse/varvar is private and kept as the remote varvar
 - README rewritten for teams
+- MIT license added; the local folder is now ~/Code/stafet, with a link at ~/Code/varvar for sessions still open there
 
 ## Verified
 - 13 tests, typecheck and web build pass
@@ -39,12 +40,11 @@ status: in-progress
 - Later: a Trello add-on that reads task, status and session from handoffs
 
 ## Open questions
-- Which license? Without one, others may read the code but not reuse it
-- Rename this folder from varvar to stafet?
 - Close TASK-1 (GitHub mode) and TASK-2 (launch agents)? Both fall outside the simplified scope
 - Keep or delete the unmerged team-tools branch?
 
 ## Gotchas
+- ~/Code/varvar is only a link to ~/Code/stafet; delete it once no session uses it
 - This repo is public, so its handoffs and decisions are too
 - Until Update stafet is pressed, repos keep the old varvar skill, which mentions varvar note, search and decision, which no longer exist
 - The web app must be rebuilt (npm run build) after changes in web/; the server runs from source

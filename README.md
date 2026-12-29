@@ -100,3 +100,7 @@ npm test
 npm run typecheck
 npm run dev      # web app with hot reload; run `stafet` next to it for the data
 ```
+
+## License
+
+[MIT](LICENSE)
