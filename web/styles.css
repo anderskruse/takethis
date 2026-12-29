@@ -29,7 +29,6 @@ button.primary { background: oklch(0.488 0.217 264); border-color: transparent; 
 .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
 aside { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 10px; padding: 14px 10px; background: var(--side); border-right: 1px solid var(--border); }
 .brand { font-size: 15px; font-weight: 650; color: var(--text); padding: 0 8px; }
-.brand small { display: block; }
 main { padding: 20px 24px 60px; max-width: 1400px; width: 100%; margin: 0 auto; }
 header { margin-bottom: 16px; }
 

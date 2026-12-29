@@ -195,6 +195,23 @@ describe('reading notes', { concurrency: true }, () => {
   });
 });
 
+test('shows unmerged work on other branches, and nothing once it is squash-merged', async () => {
+  const r = await readyRepo();
+  r.git('switch', '-qc', '1234-login');
+  const file = r.handoff(CLAUDE);
+  r.fill(file);
+  r.write(file, readFileSync(path.join(r.repo, file), 'utf8').replace('task:', 'task: AB#1234').replace('## Goal\n- None', '## Goal\n- Log in'));
+  r.git('add', '-A');
+  assert.equal(r.commit(CLAUDE).status, 0);
+  assert.deepEqual((await readProject('demo', r.repo)).team, [], 'the branch you are on is not someone else');
+  r.git('switch', '-q', 'main');
+  const { team } = await readProject('demo', r.repo);
+  assert.deepEqual(team.map((h) => [h.person, h.task, h.goal, h.branch]), [['Ada Lovelace', 'AB#1234', 'Log in', '1234-login']]);
+  r.git('merge', '-q', '--squash', '1234-login');
+  r.commit(PERSON);
+  assert.deepEqual((await readProject('demo', r.repo)).team, []);
+});
+
 test('the server answers local pages only, and changes a status', async (t) => {
   const r = tempRepo();
   r.write('backlog/tasks/task-1 - A.md', '---\nid: TASK-1\ntitle: A\nstatus: To Do\n---\n');

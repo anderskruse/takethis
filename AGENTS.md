@@ -1,4 +1,4 @@
-# Take This
+# takethis
 
 A skill that makes coding agents write systematic project notes, and a local web app that shows them for all repos. The README describes it.
 
@@ -15,5 +15,6 @@ A skill that makes coding agents write systematic project notes, and a local web
 ## takethis
 - Project notes are Markdown files: handoffs and decisions in .project/, tasks in backlog/. Read .claude/skills/takethis/SKILL.md for how to write them.
 - At the start, run `sh .claude/skills/takethis/handoff.sh install` and read the newest handoff in .project/handoffs/.
+- Before starting a task in a repo shared with others, check open pull requests and announce the task with a draft pull request, as the skill describes.
 - Every commit that changes code contains this session's handoff, up to date. A git hook checks it.
 - Record lasting choices in .project/decisions/, not only in chat.

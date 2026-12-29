@@ -1,14 +1,11 @@
-# Take This
+# takethis
 
-**Where were we?**
-
-"Take this" is what one agent says to the next when it hands over its work. Any likeness to a boy band is intentional.
-
-Take This is for teams that build software with coding agents. Agents forget everything between sessions, and your teammates never see what was said in yours. Take This makes every agent leave the same short handoff with its code, so the next person or agent can pick up from there.
+takethis is for teams that build software with coding agents. Agents forget everything between sessions, and your teammates never see what was said in yours. takethis makes every agent leave the same short handoff with its code, so the next person or agent can pick up from there.
 
 ## What your team gets
 
 - **Pick up each other's work.** Every handoff says what the goal was, what is done and what comes next.
+- **See who is on what.** Agents check open pull requests and announce a task with a draft before they start coding.
 - **Review with context.** It also says what the agent tested, what it didn't, and what it assumed without asking. A diff doesn't show that.
 - **Remember why.** Lasting choices are kept as numbered decisions, next to the code.
 - **Use any agent.** Claude Code, Codex, Gemini CLI, OpenCode and Cursor follow the same rule.
@@ -55,6 +52,19 @@ status: in-progress
 - None
 ```
 
+## Working as a team
+
+Say "start on 1234" and your agent:
+
+1. **checks** the open pull requests for the same task or overlapping work
+2. **announces** the task with a draft pull request that has the goal and a first plan
+3. **waits** for your OK on the plan before it writes code
+4. **tests** its own work, and says how risky the change is, so reviewers know where to look
+
+You own what your agent makes until it is merged. Agents that work at the same time each get their own folder, and mistakes that keep coming back become shared rules in `AGENTS.md`.
+
+This uses `gh` on GitHub or the Azure CLI on Azure Repos. Without them, the agent uses plain git and asks you to open the pull request.
+
 ## Set up your team
 
 **One person** does this once. You need Node 22.18 or newer.
@@ -72,7 +82,7 @@ takethis      # opens http://localhost:4319
 2. Open a repo in the web app and press **Set up takethis**. It adds the files below and commits nothing.
 3. Commit those files and push.
 
-**Everyone else** just pulls. The skill comes with the repo, and their agent installs the git hook when it starts work there. They only need to install Take This if they want the web app.
+**Everyone else** just pulls. The skill comes with the repo, and their agent installs the git hook when it starts work there. They only need to install takethis if they want the web app.
 
 ```
 AGENTS.md                    a short section that points agents to the skill
@@ -85,15 +95,18 @@ backlog/tasks/               tasks in Backlog.md format, if you use them
 
 ## The web app
 
-`takethis` runs on your own computer and shows all your repos in one place: the next step, handoffs, tasks, decisions, unchecked assumptions, and commits made since the last handoff. It reads your local copies, so pull to see your teammates' latest work.
+`takethis` runs on your own computer and shows all your repos in one place: the next step, handoffs, what is in progress on other branches, tasks, decisions, unchecked assumptions, and commits made since the last handoff. It reads your local copies, so run `git fetch` to see your teammates' latest work.
 
 ## Good to know
 
 - An agent can still skip the hook with `git commit --no-verify`, and a fresh clone has no hook until an agent installs it.
+- The team steps are instructions in the skill. The hook only checks the handoff, so an agent can miss them.
+- Close the pull request of a task you drop, or it still looks taken.
+- GitHub Actions also runs on draft pull requests unless your workflow skips them.
 - Handoffs are as visible as your code. In a public repo, everyone can read them.
 - Other tools can build on the fields at the top of a handoff. For Trello, say, `task` could find the card and `status` could move it. No such add-on exists yet.
 
-## Working on Take This
+## Working on takethis
 
 ```sh
 npm test

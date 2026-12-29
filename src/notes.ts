@@ -9,6 +9,7 @@ export interface Handoff {
   branch: string;
   task: string;
   status: string;
+  goal: string;
   next: string;
   openAssumptions: number;
   body: string;
@@ -32,6 +33,8 @@ export interface Project {
   setup: 'none' | 'outdated' | 'ok';
   /** The handoff to continue from on this branch, without its body. */
   handoff: Omit<Handoff, 'body'> | null;
+  /** The newest handoff of every other unmerged branch git knows about: what teammates and other agents are doing. */
+  team: Handoff[];
   /** Commits that changed code after the last committed handoff. */
   unhandled: Commit[];
 }
@@ -69,7 +72,10 @@ export function section(body: string, name: string): string {
 export function parseHandoff(file: string, text: string): Handoff {
   const { data, body } = split(text);
   const stamp = /^(\d{4}-\d\d-\d\d)-(\d\d)(\d\d)/.exec(file);
-  const next = section(body, 'Next').split('\n', 1)[0].replace(/^[-*] +(\[.\] +)?/, '');
+  const first = (name: string) => {
+    const line = section(body, name).split('\n', 1)[0].replace(/^[-*] +(\[.\] +)?/, '');
+    return /^none\.?$/i.test(line) ? '' : line;
+  };
   return {
     file,
     date: str(data.date) || (stamp ? `${stamp[1]}T${stamp[2]}:${stamp[3]}` : ''),
@@ -78,7 +84,8 @@ export function parseHandoff(file: string, text: string): Handoff {
     branch: str(data.branch),
     task: str(data.task),
     status: str(data.status),
-    next: /^none\.?$/i.test(next) ? '' : next,
+    goal: first('Goal'),
+    next: first('Next'),
     openAssumptions: (section(body, 'Assumptions').match(/^[-*] \[ \]/gm) ?? []).length,
     body,
   };

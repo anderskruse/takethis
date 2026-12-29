@@ -69,6 +69,7 @@ function Signals({ p }: { p: Project }) {
       {p.ahead > 0 && <Badge>{p.ahead} to push</Badge>}
       {p.behind > 0 && <Badge>{p.behind} behind</Badge>}
       {!!p.handoff?.openAssumptions && <Badge tone="accent">{p.handoff.openAssumptions} unchecked assumptions</Badge>}
+      {p.team.length > 0 && <Badge tone="accent">{p.team.length} on other branches</Badge>}
       {p.setup === 'outdated' && <Badge>takethis outdated</Badge>}
     </div>
   );
@@ -122,6 +123,24 @@ function Handoffs({ p }: { p: ProjectDetail }) {
         </article>
       </div>
     </>
+  );
+}
+
+function Team({ p }: { p: ProjectDetail }) {
+  return (
+    <div className="stack">
+      <p className="muted">Unmerged work on other branches, as of the last <code>git fetch</code>.</p>
+      {p.team.map((h) => (
+        <details key={h.branch} className="card">
+          <summary>
+            <b>{h.person || h.agent}</b> <span className="grow">{h.goal.replace(/[`*]/g, '') || h.branch}</span>
+            {h.task && <Badge>{h.task}</Badge>} {h.status && <Badge tone={statusTone(h.status)}>{h.status}</Badge>} <small>{ago(h.date)}</small>
+          </summary>
+          <p className="muted">{h.agent} on {h.branch}</p>
+          <Text>{h.body}</Text>
+        </details>
+      ))}
+    </div>
   );
 }
 
@@ -201,7 +220,7 @@ function ProjectPage({ id, tab, onChange }: { id: string; tab: string; onChange:
   };
   const setStatus: SetStatus = (kind, file, status) => act('status', { kind, file, status });
   if (!p) return <main><p className="muted">{error ?? 'Loading…'}</p></main>;
-  const tabs = { handoffs: p.handoffs.length, tasks: p.tasks.length, decisions: p.decisions.length };
+  const tabs = { handoffs: p.handoffs.length, team: p.team.length, tasks: p.tasks.length, decisions: p.decisions.length };
   return (
     <main>
       <header className="row wrap">
@@ -217,7 +236,7 @@ function ProjectPage({ id, tab, onChange }: { id: string; tab: string; onChange:
           <a key={name} href={link(id, name)} aria-current={name === tab ? 'page' : undefined}>{name} <small>{count}</small></a>
         ))}
       </nav>
-      {tab === 'tasks' ? <Tasks p={p} setStatus={setStatus} /> : tab === 'decisions' ? <Decisions p={p} setStatus={setStatus} /> : <Handoffs p={p} />}
+      {tab === 'team' ? <Team p={p} /> : tab === 'tasks' ? <Tasks p={p} setStatus={setStatus} /> : tab === 'decisions' ? <Decisions p={p} setStatus={setStatus} /> : <Handoffs p={p} />}
     </main>
   );
 }
@@ -226,12 +245,12 @@ function App() {
   const [id, tab = 'handoffs'] = useHash();
   const { data: projects, error, load } = useApi<Project[]>('');
   const [filter, setFilter] = useState('');
-  useEffect(() => { document.title = id ? `${id} · Take This` : 'Take This'; }, [id]);
+  useEffect(() => { document.title = id ? `${id} · takethis` : 'takethis'; }, [id]);
   const shown = (projects ?? []).filter((p) => `${p.id} ${p.name} ${p.branch}`.toLowerCase().includes(filter.toLowerCase()));
   return (
     <div className="app">
       <aside>
-        <a className="brand" href="#/">Take This<small>Where were we?</small></a>
+        <a className="brand" href="#/">takethis</a>
         <input type="search" placeholder="Filter repos" aria-label="Filter repos" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <nav className="list">
           {shown.map((p) => (

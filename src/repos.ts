@@ -20,6 +20,7 @@ const NOT_WORK = ['.project', 'backlog', 'AGENTS.md', 'CLAUDE.md', SKILL, ...OLD
 export const AGENTS_SECTION = `## takethis
 - Project notes are Markdown files: handoffs and decisions in .project/, tasks in backlog/. Read ${SKILL}/SKILL.md for how to write them.
 - At the start, run \`sh ${SKILL}/handoff.sh install\` and read the newest handoff in .project/handoffs/.
+- Before starting a task in a repo shared with others, check open pull requests and announce the task with a draft pull request, as the skill describes.
 - Every commit that changes code contains this session's handoff, up to date. A git hook checks it.
 - Record lasting choices in .project/decisions/, not only in chat.
 `;
@@ -80,6 +81,27 @@ async function readHandoffs(repo: string): Promise<Handoff[]> {
   return list.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
 }
 
+/** Handoffs on other branches, local or fetched, with work from the last 30 days that is not merged. */
+async function readTeam(repo: string): Promise<Handoff[]> {
+  const main = (await tryGit(repo, 'rev-parse', '--abbrev-ref', 'origin/HEAD')) || 'HEAD';
+  const refs = await tryGit(repo, 'for-each-ref', '--sort=-committerdate', '--count=50', `--no-merged=${main}`,
+    '--format=%(HEAD)%(committerdate:unix) %(refname)', 'refs/heads', 'refs/remotes');
+  const current = await tryGit(repo, 'branch', '--show-current');
+  const found = await Promise.all(refs.split('\n').filter(Boolean).map(async (line) => {
+    const [date, ref] = line.slice(1).split(' ');
+    const branch = ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, '');
+    if (branch === current || Number(date) * 1000 < Date.now() - 30 * 86_400_000) return [];
+    // Compared with main as it is now, so a squash-merged branch has nothing left to show.
+    const files = await tryGit(repo, 'diff', '--name-only', '--diff-filter=AM', main, ref, '--', '.project/handoffs');
+    const list = await Promise.all(files.split('\n').filter((f) => f.endsWith('.md')).map(async (f) =>
+      parseHandoff(path.basename(f), await tryGit(repo, 'show', `${ref}:${f}`))));
+    return list.filter((h) => h.branch === branch);
+  }));
+  const newest = new Map<string, Handoff>();
+  for (const h of found.flat().sort((a, b) => a.date.localeCompare(b.date))) newest.set(h.branch, h);
+  return [...newest.values()].reverse();
+}
+
 async function log(repo: string, ...args: string[]): Promise<Commit[]> {
   const out = await tryGit(repo, 'log', '--format=%h%x1f%cI%x1f%an%x1f%s', ...args);
   return out.split('\n').filter(Boolean).map((line) => {
@@ -102,10 +124,11 @@ async function setupState(repo: string): Promise<Project['setup']> {
 }
 
 export async function readProject(id: string, repo: string): Promise<ProjectDetail> {
-  const [status, last, handoffs, decisions, tasks, backlog, meta, setup, noted] = await Promise.all([
+  const [status, last, handoffs, team, decisions, tasks, backlog, meta, setup, noted] = await Promise.all([
     tryGit(repo, 'status', '--porcelain=v2', '--branch', '--untracked-files=all'),
     log(repo, '-1'),
     readHandoffs(repo),
+    readTeam(repo),
     readNotes(path.join(repo, '.project/decisions'), parseDecision),
     readNotes(path.join(repo, 'backlog/tasks'), parseTask),
     read(path.join(repo, 'backlog/config.yml')),
@@ -130,6 +153,7 @@ export async function readProject(id: string, repo: string): Promise<ProjectDeta
     behind: Number(ab?.[2] ?? 0),
     setup,
     handoff: current ? { ...current, body: undefined } as Omit<Handoff, 'body'> : null,
+    team,
     unhandled: noted ? await log(repo, '--no-merges', `${noted}..HEAD`, '--', '.', ...NOT_WORK) : [],
     handoffs,
     decisions: decisions.sort((a, b) => b.file.localeCompare(a.file)),
