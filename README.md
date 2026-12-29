@@ -70,7 +70,7 @@ This uses `gh` on GitHub or the Azure CLI on Azure Repos. Without them, the agen
 **One person** does this once. You need Node 22.18 or newer.
 
 ```sh
-git clone https://github.com/anderskruse/stafet.git takethis
+git clone https://github.com/anderskruse/takethis.git
 cd takethis
 npm install
 npm run build

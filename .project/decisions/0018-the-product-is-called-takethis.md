@@ -13,4 +13,4 @@ The user wanted a more fun name that also says what the tool does: "take this" i
 The name is takethis, one lowercase word, everywhere: titles, prose, command, skill (`.claude/skills/takethis/`), `## takethis` section in `AGENTS.md`, package and settings folder (`~/.takethis`, `TAKETHIS_HOME`). There is no tagline; the user dropped "Where were we?" the same day. This replaces 0017.
 
 ## Consequences
-Setup replaces the skill, section and hook of the earlier names varvar, baton and stafet. On first start, settings are copied from `~/.stafet`. Older notes keep the old names. The GitHub repo and the local folder are still called stafet until the user renames them. The README's clone address uses the old name, which GitHub forwards after a rename.
+Setup replaces the skill, section and hook of the earlier names varvar, baton and stafet. On first start, settings are copied from `~/.stafet`. Older notes keep the old names. The GitHub repo is called takethis since 2026-12-29, and GitHub forwards the old address. Only the local folder is still called stafet, until the user renames it.
